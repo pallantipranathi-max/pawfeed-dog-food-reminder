@@ -1,0 +1,4 @@
+venv/
+__pycache__/
+feeding_schedule.json
+*.pyc
