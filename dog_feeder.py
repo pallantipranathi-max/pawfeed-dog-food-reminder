@@ -167,3 +167,27 @@ class DogFoodReminderApp(ctk.CTk):
 if __name__ == "__main__":
     app = DogFoodReminderApp()
     app.mainloop()
+
+    def check_schedule_loop(self):
+        last_date = datetime.now().strftime("%Y-%m-%d")
+
+        while True:
+            now = datetime.now()
+            today_key = now.strftime("%Y-%m-%d")
+            now_str = now.strftime("%H:%M")
+
+            # Automatically reset checkmarks at midnight for the new day
+            if today_key != last_date:
+                for item in self.schedules:
+                    item["fed_today"] = False
+                self.save_data()
+                self.after(0, self.refresh_list)
+                last_date = today_key
+
+            for item in self.schedules:
+                unique_id = f"{today_key}_{item['meal']}_{item['time']}"
+                if item["time"] == now_str and unique_id not in self.triggered_today:
+                    self.triggered_today.add(unique_id)
+                    self.after(0, lambda m=item: self.show_popup_alert(m))
+
+            time.sleep(15)
